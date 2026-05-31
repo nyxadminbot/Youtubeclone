@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChaChatube</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        
+        :root {
+            --yt-red: #ff00aa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0f0f0f;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background-color: #0f0f0f;
+            border-bottom: 1px solid #303030;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            width: 240px;
+        }
+        
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-right: 16px;
+        }
+        
+        .menu-btn:hover {
+            background-color: #272727;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .logo span {
+            color: var(--yt-red);
+            font-size: 28px;
+        }
+        
+        .logo i {
+            margin-right: 4px;
+            color: #ff00aa;
+        }
+        
+        /* SEARCH */
+        .search-container {
+            flex: 1;
+            max-width: 640px;
+            display: flex;
+            align-items: center;
+            margin: 0 40px;
+        }
+        
+        .search-bar {
+            flex: 1;
+            height: 40px;
+            background-color: #121212;
+            border: 1px solid #303030;
+            border-radius: 40px 0 0 40px;
+            padding: 0 16px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: #ff00aa;
+        }
+        
+        .search-btn {
+            width: 64px;
+            height: 40px;
+            background-color: #222;
+            border: 1px solid #303030;
+            border-radius: 0 40px 40px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .icon-btn:hover {
+            background-color: #272727;
+        }
+        
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff00aa, #00ffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 56px;
+            width: 240px;
+            height: calc(100vh - 56px);
+            background-color: #0f0f0f;
+            overflow-y: auto;
+            padding-top: 12px;
+            border-right: 1px solid #303030;
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 24px;
+            color: #aaa;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #272727;
+        }
+        
+        .sidebar-item.active {
+            background-color: #272727;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .sidebar-item i {
+            width: 24px;
+            margin-right: 24px;
+            font-size: 20px;
+        }
+        
+        .sidebar-divider {
+            height: 1px;
+            background-color: #303030;
+            margin: 8px 0;
+        }
+        
+        /* MAIN CONTENT */
+        main {
+            margin-left: 240px;
+            margin-top: 56px;
+            padding: 24px 24px 40px;
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px 16px;
+        }
+        
+        .video-card {
+            cursor: pointer;
+        }
+        
+        .thumbnail-container {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        
+        .thumbnail {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background-color: rgba(0,0,0,0.85);
+            color: white;
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .video-info {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #333;
+            flex-shrink: 0;
+        }
+        
+        .video-meta {
+            flex: 1;
+        }
+        
+        .video-title {
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.3;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .channel-name {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 3px;
+        }
+        
+        .video-stats {
+            font-size: 13px;
+            color: #aaa;
+        }
+        
+        /* VIDEO PLAYER MODAL */
+        .video-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .video-player-container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: #0f0f0f;
+        }
+        
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid #303030;
+        }
+        
+        .close-modal {
+            cursor: pointer;
+            font-size: 28px;
+            color: #aaa;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-top: 56.25%;
+            background: #000;
+        }
+        
+        .video-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #1a0033, #000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+        }
+        
+        .play-button {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255,0,170,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        /* TOP BAR */
+        .category-bar {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 20px;
+        }
+        
+        .category-chip {
+            background-color: #272727;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .category-chip:hover {
+            background-color: #3f3f3f;
+        }
+        
+        .category-chip.active {
+            background-color: white;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <div class="menu-btn" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <a href="#" class="logo">
+                <i class="fas fa-cat"></i>
+                <span>Cha</span>Chatube
+            </a>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-bar" placeholder="Search ChaChatube" onkeyup="if(event.key === 'Enter') searchVideos()">
+            <div class="search-btn" onclick="searchVideos()">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <div class="icon-btn"><i class="fas fa-video"></i></div>
+            <div class="icon-btn"><i class="fas fa-bell"></i></div>
+            <div class="avatar">CC</div>
+        </div>
+    </header>
+    
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+        <a href="#" class="sidebar-item active"><i class="fas fa-home"></i> Home</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-fire"></i> Trending</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-play-circle"></i> Subscriptions</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-history"></i> History</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-clock"></i> Watch Later</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-thumbs-up"></i> Liked Videos</a>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div style="padding: 8px 24px; font-size: 14px; color: #aaa; margin-top: 8px;">Subscriptions</div>
+        <a href="#" class="sidebar-item"><i class="fas fa-user"></i> Cat Memes Daily</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-user"></i> Dance Battles</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-user"></i> ChaCha Music</a>
+        <a href="#" class="sidebar-item"><i class="fas fa-user"></i> Gaming Clips</a>
+        
+        <div class="sidebar-divider"></div>
+        
+        <a href="#" class="sidebar-item"><i class="fas fa-cog"></i> Settings</a>
+    </nav>
+    
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="category-bar">
+            <div class="category-chip active">All</div>
+            <div class="category-chip">Cats</div>
+            <div class="category-chip">Dance</div>
+            <div class="category-chip">Gaming</div>
+            <div class="category-chip">Music</div>
+            <div class="category-chip">Memes</div>
+            <div class="category-chip">Live</div>
+            <div class="category-chip">Recently Uploaded</div>
+        </div>
+        
+        <div class="video-grid" id="video-grid">
+            <!-- Videos populated by JS -->
+        </div>
+    </main>
+    
+    <!-- VIDEO MODAL -->
+    <div class="video-modal" id="video-modal">
+        <div class="video-player-container">
+            <div class="video-header">
+                <div style="font-size: 18px; font-weight: 500;" id="modal-video-title">Video Title</div>
+                <div class="close-modal" onclick="closeVideoModal()">✕</div>
+            </div>
+            
+            <div class="video-wrapper">
+                <div class="video-frame" id="video-frame">
+                    <div onclick="playFakeVideo()" class="play-button">
+                        <i class="fas fa-play"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="padding: 16px 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <span id="modal-views" style="color: #aaa;">1.2M views • 2 days ago</span>
+                    </div>
+                    <div style="display: flex; gap: 16px;">
+                        <span style="cursor: pointer;"><i class="fas fa-thumbs-up"></i> 45K</span>
+                        <span style="cursor: pointer;"><i class="fas fa-thumbs-down"></i></span>
+                        <span style="cursor: pointer;"><i class="fas fa-share"></i> Share</span>
+                    </div>
+                </div>
+                
+                <div style="background: #1f1f1f; padding: 16px; border-radius: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <div class="channel-avatar" style="background: linear-gradient(45deg, #ff00aa, #00ffcc);">CC</div>
+                        <div>
+                            <div style="font-weight: 500;">ChaChatube Official</div>
+                            <div style="color: #aaa; font-size: 13px;">2.3M subscribers</div>
+                        </div>
+                        <button style="margin-left: auto; background: #ff00aa; color: white; border: none; padding: 8px 20px; border-radius: 999px; cursor: pointer;">Subscribe</button>
+                    </div>
+                    <div id="modal-description" style="font-size: 14px; line-height: 1.5; color: #ddd;">
+                        Welcome to ChaChatube! The ultimate platform for cat videos, dance battles, and chaotic fun content.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Fake video database
+        const videos = [
+            {
+                id: 1,
+                title: "Cat does the ChaCha perfectly 🐱💃",
+                thumbnail: "https://picsum.photos/id/1015/320/180",
+                channel: "Cat Memes Daily",
+                views: "2.4M",
+                time: "3 days ago",
+                duration: "8:12"
+            },
+            {
+                id: 2,
+                title: "INSANE Dance Battle in the Subway",
+                thumbnail: "https://picsum.photos/id/201/320/180",
+                channel: "Dance Battles",
+                views: "984K",
+                time: "12 hours ago",
+                duration: "15:45"
+            },
+            {
+                id: 3,
+                title: "POV: You wake up as a cat in 2026",
+                thumbnail: "https://picsum.photos/id/237/320/180",
+                channel: "ChaCha Vibes",
+                views: "5.1M",
+                time: "1 day ago",
+                duration: "4:22"
+            },
+            {
+                id: 4,
+                title: "Trying the viral ChaCha Challenge (gone wrong)",
+                thumbnail: "https://picsum.photos/id/180/320/180",
+                channel: "Trendy Clips",
+                views: "671K",
+                time: "5 hours ago",
+                duration: "11:08"
+            },
+            {
+                id: 5,
+                title: "Epic Gaming Moments but it's just cats",
+                thumbnail: "https://picsum.photos/id/251/320/180",
+                channel: "Pixel Paws",
+                views: "1.8M",
+                time: "2 days ago",
+                duration: "22:19"
+            },
+            {
+                id: 6,
+                title: "Late Night Chat with ChaChatube Community",
+                thumbnail: "https://picsum.photos/id/870/320/180",
+                channel: "ChaChatube Live",
+                views: "421K",
+                time: "Live",
+                duration: "LIVE"
+            }
+        ];
+        
+        // Render videos
+        function renderVideos(filteredVideos) {
+            const grid = document.getElementById('video-grid');
+            grid.innerHTML = '';
+            
+            filteredVideos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background-image: url('${video.thumbnail}')">
+                            <div class="duration">${video.duration}</div>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <div class="channel-avatar" style="background: linear-gradient(45deg, #ff00aa, #00ffff); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px;">CC</div>
+                        <div class="video-meta">
+                            <div class="video-title">${video.title}</div>
+                            <div class="channel-name">${video.channel}</div>
+                            <div class="video-stats">${video.views} views • ${video.time}</div>
+                        </div>
+                    </div>
+                `;
+                card.onclick = () => openVideoModal(video);
+                grid.appendChild(card);
+            });
+        }
+        
+        // Open video modal
+        let currentVideo = null;
+        
+        function openVideoModal(video) {
+            currentVideo = video;
+            document.getElementById('video-modal').style.display = 'flex';
+            document.getElementById('modal-video-title').textContent = video.title;
+            document.getElementById('modal-views').textContent = `${video.views} views • ${video.time}`;
+        }
+        
+        function closeVideoModal() {
+            document.getElementById('video-modal').style.display = 'none';
+            // Stop fake video if playing
+        }
+        
+        function playFakeVideo() {
+            const frame = document.getElementById('video-frame');
+            frame.innerHTML = `
+                <div style="text-align: center;">
+                    <h2>Now Playing: ${currentVideo.title}</h2>
+                    <p style="margin: 20px 0; color: #aaa;">[ChaChatube Video Player]</p>
+                    <div style="background: #222; padding: 40px; border-radius: 12px; max-width: 500px; margin: 0 auto;">
+                        <i class="fas fa-cat" style="font-size: 80px; color: #ff00aa; margin-bottom: 20px;"></i>
+                        <br>
+                        <strong>This is a fully functional frontend clone</strong><br>
+                        <span style="color: #aaa;">Made with love by Nyx</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Search functionality
+        function searchVideos() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            
+            if (!query) {
+                renderVideos(videos);
+                return;
+            }
+            
+            const filtered = videos.filter(video => 
+                video.title.toLowerCase().includes(query) || 
+                video.channel.toLowerCase().includes(query)
+            );
+            
+            renderVideos(filtered);
+        }
+        
+        // Toggle sidebar (simple)
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.style.display === 'none') {
+                sidebar.style.display = 'block';
+            } else {
+                sidebar.style.display = 'none';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '/' && document.getElementById('search-input') !== document.activeElement) {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+        });
+        
+        // Initialize
+        window.onload = function() {
+            renderVideos(videos);
+            
+            // Make it feel alive
+            console.log('%cChaChatube Frontend Clone Loaded Successfully 🐱', 'color: #ff00aa; font-size: 16px; font-weight: bold;');
+        };
+    </script>
+</body>
+          </html>
